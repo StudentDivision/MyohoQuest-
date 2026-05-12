@@ -1,4 +1,4 @@
-const SAVE_KEY = "myoho_quest_split_save_v2";
+const SAVE_KEY = "myoho_quest_split_save_v3";
 const PLAYER_MAX_HP = 100;
 const REVIEW_ENEMY_HP = 40;
 const CORRECT_DAMAGE = 20;
@@ -15,6 +15,7 @@ const SAFE_CLOVERBIRD_LINES = typeof CLOVERBIRD_LINES !== "undefined" && CLOVERB
 const SAFE_TITLE_RULES = typeof TITLE_RULES !== "undefined" && Array.isArray(TITLE_RULES) ? TITLE_RULES : [];
 const SAFE_STORY_TEXTS = typeof STORY_TEXTS !== "undefined" && STORY_TEXTS ? STORY_TEXTS : {};
 const SAFE_BATTLE_WORDS = typeof BATTLE_WORDS !== "undefined" && BATTLE_WORDS ? BATTLE_WORDS : {};
+const SAFE_CHARACTERS = typeof CHARACTERS !== "undefined" && CHARACTERS ? CHARACTERS : {};
 
 function initGame() {
   app = document.getElementById("app");
@@ -30,6 +31,7 @@ function initGame() {
 
 function defaultState() {
   return {
+    playerName: getDefaultHeroName(),
     clearedAreas: [],
     totalAnswers: 0,
     totalCorrect: 0,
@@ -49,6 +51,7 @@ function loadGame() {
     const loaded = JSON.parse(rawData);
 
     state = {
+      playerName: sanitizePlayerName(loaded.playerName || getDefaultHeroName()),
       clearedAreas: Array.isArray(loaded.clearedAreas) ? loaded.clearedAreas : [],
       totalAnswers: Number(loaded.totalAnswers) || 0,
       totalCorrect: Number(loaded.totalCorrect) || 0,
@@ -88,8 +91,7 @@ function resetGame() {
   state = defaultState();
   battle = null;
   pendingFinalAreaId = null;
-  saveGame();
-  showPrologue();
+  showNameInput();
 }
 
 function showTitle() {
@@ -108,17 +110,18 @@ function showTitle() {
 
       <div class="box command-window">
         <h2>迷いを晴らす冒険へ</h2>
-        <p>相棒クローバードとともに、教学という「人を励ます知恵」を集めよう。</p>
+        <p>相棒クローバードとともに、教学という「人を立たせる武器」を鍛えよう。</p>
         <p>各地のまよいモンスターを倒し、最後はマヨイの塔にひそむ第六天の魔王へ挑みます。</p>
       </div>
 
       <div class="box">
-        <h3>現在の称号</h3>
+        <h3>冒険者</h3>
+        <p><strong>${escapeHtml(getPlayerName())}</strong></p>
         <span class="tag">${escapeHtml(getTitleName())}</span>
       </div>
 
       <div class="btn-area">
-        <button onclick="showPrologue()">はじめる</button>
+        <button onclick="showNameInput()">はじめる</button>
         <button class="sub" onclick="continueGame()">つづきから</button>
         <button class="sub" onclick="showStats()">成績を見る</button>
         <button class="danger" onclick="resetGame()">はじめから</button>
@@ -127,13 +130,97 @@ function showTitle() {
   `;
 }
 
+function showNameInput() {
+  const defaultName = getPlayerName();
+
+  const nameIntro = Array.isArray(SAFE_STORY_TEXTS.nameIntro) && SAFE_STORY_TEXTS.nameIntro.length
+    ? SAFE_STORY_TEXTS.nameIntro
+    : ["旅立つ前に、君の名を刻め。", "この名前は、迷いに立ち向かう冒険者の名になる。"];
+
+  let introHtml = "";
+  nameIntro.forEach(function(text) {
+    introHtml += `<p>${escapeHtml(text)}</p>`;
+  });
+
+  app.innerHTML = `
+    <div class="screen">
+      <div class="topbar">
+        <strong>名前入力</strong>
+        <button onclick="showTitle()">戻る</button>
+      </div>
+
+      <div class="box command-window">
+        <h2>${escapeHtml(getBattleWord("nameInputTitle", "冒険者の名を刻め"))}</h2>
+        ${introHtml}
+      </div>
+
+      <div class="box">
+        <div class="name-preview">
+          ${renderSprite({
+            type: "hero",
+            spriteClass: getHeroSpriteClass(),
+            spritePath: getHeroSpritePath(),
+            fallbackMark: getHeroFallbackMark()
+          })}
+          ${renderSprite({
+            type: "buddy",
+            spriteClass: getCloverbirdSpriteClass(),
+            spritePath: getCloverbirdSpritePath(),
+            fallbackMark: getCloverbirdFallbackMark()
+          })}
+        </div>
+
+        <div class="name-form">
+          <label class="name-label" for="playerNameInput">主人公の名前</label>
+          <input
+            id="playerNameInput"
+            class="name-input"
+            type="text"
+            value="${escapeAttr(defaultName)}"
+            maxlength="10"
+            placeholder="${escapeAttr(getDefaultHeroName())}"
+            autocomplete="off"
+          >
+        </div>
+      </div>
+
+      <div class="btn-area">
+        <button onclick="savePlayerNameAndStart()">${escapeHtml(getBattleWord("nameInputButton", "この名前で旅立つ"))}</button>
+        <button class="sub" onclick="startWithDefaultName()">${escapeHtml(getBattleWord("defaultNameButton", "ユウキで始める"))}</button>
+      </div>
+    </div>
+  `;
+
+  setTimeout(function() {
+    const input = document.getElementById("playerNameInput");
+    if (input) {
+      input.focus();
+      input.select();
+    }
+  }, 50);
+}
+
+function savePlayerNameAndStart() {
+  const input = document.getElementById("playerNameInput");
+  const value = input ? input.value : "";
+  state.playerName = sanitizePlayerName(value);
+  saveGame();
+  showPrologue();
+}
+
+function startWithDefaultName() {
+  state.playerName = getDefaultHeroName();
+  saveGame();
+  showPrologue();
+}
+
 function continueGame() {
   loadGame();
 
   if (hasSave()) {
     showAreaSelect();
   } else {
-    showPrologue();
+    showNameInput();
   }
 }
 
@@ -143,14 +230,14 @@ function showPrologue() {
     : [
         "世界に、静かな“迷い”が広がっていた。",
         "その声を広げているのは、人のあきらめを力に変える存在――第六天の魔王。",
-        "主人公ユウキは、小さな相棒クローバードと出会う。",
-        "クローバードは言った。「えっと…教学には、人を励ます力があるんです。一つずつ学べば、きっと迷いを晴らせます。」",
-        "ユウキは、教学という希望の武器を身につけるため、旅立つ。"
+        "主人公は、旅の途中で一羽の相棒と出会う。名はクローバード。",
+        "クローバードは低く言った。「教学は、飾りじゃない。人を立たせるための武器だ。」",
+        "こうして主人公は、教学という希望の武器を身につけるため、クローバードとともに旅立つ。"
       ];
 
   let storyHtml = "";
   prologue.forEach(function(text) {
-    storyHtml += `<p>${escapeHtml(text)}</p>`;
+    storyHtml += `<p>${escapeHtml(applyStoryName(text))}</p>`;
   });
 
   app.innerHTML = `
@@ -161,7 +248,7 @@ function showPrologue() {
       </div>
 
       <div class="box command-window">
-        <h2>静かな“迷い”</h2>
+        <h2>${escapeHtml(getPlayerName())}の旅立ち</h2>
         ${storyHtml}
       </div>
 
@@ -221,7 +308,7 @@ function showAreaSelect() {
       </div>
 
       <div class="box">
-        <h2>旅の行き先</h2>
+        <h2>${escapeHtml(getPlayerName())}の行き先</h2>
         <p>6つのエリアをすべてクリアすると、最終決戦「マヨイの塔」が解放されます。</p>
         <span class="tag">${escapeHtml(getTitleName())}</span>
       </div>
@@ -257,15 +344,16 @@ function showBeforeFinal(areaId) {
   const story = Array.isArray(SAFE_STORY_TEXTS.beforeFinal) && SAFE_STORY_TEXTS.beforeFinal.length
     ? SAFE_STORY_TEXTS.beforeFinal
     : [
-        "六つの地に広がっていた迷いは晴れ、ユウキの手には希望の武器が集まった。",
+        "六つの地に広がっていた迷いは晴れ、主人公の手には希望の武器が集まった。",
         "しかし、マヨイの塔から、まだ暗い声が響いている。",
         "第六天の魔王が待っている。人間をあきらめさせる、根本の迷いそのものが。",
-        "クローバードは小さく震えながらも言った。「最後まで、一緒に行きましょう。」"
+        "クローバードは翼を鳴らし、静かに前を見た。",
+        "「怖いなら、それでいい。怖さを抱えたまま進める奴が、本当に強い。行くぞ。最後の迷いを斬る。」"
       ];
 
   let storyHtml = "";
   story.forEach(function(text) {
-    storyHtml += `<p>${escapeHtml(text)}</p>`;
+    storyHtml += `<p>${escapeHtml(applyStoryName(text))}</p>`;
   });
 
   app.innerHTML = `
@@ -320,7 +408,7 @@ function showStats() {
 
       <div class="box">
         <h2>${escapeHtml(getTitleName())}</h2>
-        <p>ユウキとクローバードの冒険記録です。</p>
+        <p>${escapeHtml(getPlayerName())}とクローバードの冒険記録です。</p>
       </div>
 
       <div class="stat-grid">
@@ -350,6 +438,7 @@ function showStats() {
       <div class="btn-area">
         <button onclick="showAreaSelect()">エリア選択へ</button>
         <button class="sub" onclick="showReviewMode()">復習モード</button>
+        <button class="sub" onclick="showNameInput()">名前を変更する</button>
         <button class="danger" onclick="resetGame()">保存データを消す</button>
       </div>
     </div>
@@ -380,7 +469,7 @@ function showReviewMode() {
         <div class="box command-window">
           <h2>復習する問題はありません</h2>
           <p>クローバード「${escapeHtml(pickLine("review"))}」</p>
-          <p>今のところ、間違えた問題はありません。すごいです…！</p>
+          <p>今のところ、間違えた問題はありません。いい状態だ。</p>
         </div>
 
         <div class="btn-area">
@@ -426,18 +515,18 @@ function showEnding() {
   const afterword = Array.isArray(SAFE_STORY_TEXTS.endingAfterword) && SAFE_STORY_TEXTS.endingAfterword.length
     ? SAFE_STORY_TEXTS.endingAfterword
     : [
-        "クローバードは言った。「迷いは何度でも現れるけれど、学び、励まし、行動する心があれば、また立ち上がれます。」",
-        "「教学は、人を責めるためじゃなくて、人を励ますための知恵なんです…！」"
+        "クローバードは言った。「迷いは何度でも来る。だが、学び、励まし、行動する心があれば、人はまた立てる。」",
+        "「教学は、人を責めるための刃じゃない。人を立たせるための武器だ。忘れるなよ。」"
       ];
 
   let endingHtml = "";
   ending.forEach(function(text) {
-    endingHtml += `<p>${escapeHtml(text)}</p>`;
+    endingHtml += `<p>${escapeHtml(applyStoryName(text))}</p>`;
   });
 
   let afterwordHtml = "";
   afterword.forEach(function(text) {
-    afterwordHtml += `<p>${escapeHtml(text)}</p>`;
+    afterwordHtml += `<p>${escapeHtml(applyStoryName(text))}</p>`;
   });
 
   app.innerHTML = `
@@ -557,6 +646,8 @@ function startReviewBattle() {
     clearText: "復習の光が、忘れかけた学びを照らし直した。",
     learn: ["間違いを見直すこと", "覚え直す勇気", "学び続ける姿勢"],
     rewardName: "復習のしおり",
+    spriteClass: "enemy-book",
+    spritePath: "",
     final: false
   };
 
@@ -612,6 +703,28 @@ function renderBattle() {
     `;
   });
 
+  const heroSprite = renderSprite({
+    type: "hero",
+    spriteClass: getHeroSpriteClass(),
+    spritePath: getHeroSpritePath(),
+    fallbackMark: getHeroFallbackMark()
+  });
+
+  const buddySprite = renderSprite({
+    type: "buddy",
+    spriteClass: getCloverbirdSpriteClass(),
+    spritePath: getCloverbirdSpritePath(),
+    fallbackMark: getCloverbirdFallbackMark()
+  });
+
+  const enemySprite = renderSprite({
+    type: "monster",
+    spriteClass: battle.area.spriteClass || "",
+    spritePath: battle.area.spritePath || "",
+    fallbackMark: battle.area.mark || "❖",
+    final: isFinal
+  });
+
   app.innerHTML = `
     <div class="screen">
       <div class="topbar">
@@ -634,12 +747,15 @@ function renderBattle() {
         </div>
 
         <div class="sprite-row">
-          <div class="buddy">🍀</div>
-          <div class="monster ${isFinal ? "final boss-aura" : ""}">${escapeHtml(battle.area.mark || "❖")}</div>
+          <div class="party-sprites">
+            ${heroSprite}
+            ${buddySprite}
+          </div>
+          ${enemySprite}
         </div>
 
         <div class="status player-status">
-          <strong>クローバード</strong>
+          <strong>${escapeHtml(getPlayerName())} & クローバード</strong>
           <div class="hp-wrap">
             <div class="hp" style="width:${playerPercent}%"></div>
           </div>
@@ -859,7 +975,9 @@ function getTitleName() {
 
   if (SAFE_TITLE_RULES.length) {
     const sortedRules = SAFE_TITLE_RULES.slice().sort(function(a, b) {
-      return (Number(b.minCleared) || 0) - (Number(a.minCleared) || 0);
+      const clearDiff = (Number(b.minCleared) || 0) - (Number(a.minCleared) || 0);
+      if (clearDiff !== 0) return clearDiff;
+      return (Number(b.minRate) || 0) - (Number(a.minRate) || 0);
     });
 
     for (let i = 0; i < sortedRules.length; i++) {
@@ -875,8 +993,8 @@ function getTitleName() {
 
   if (state.clearedAreas.includes("tower")) return "ミョウホウ・チャンピオン";
   if (clearCount >= 5) return "広布の勇者";
-  if (clearCount >= 3) return "迷いを晴らす冒険者";
-  if (clearCount >= 1 && rate >= 0.7) return "希望を学ぶ者";
+  if (clearCount >= 3) return "迷いを斬る冒険者";
+  if (clearCount >= 1 && rate >= 0.7) return "希望を鍛える者";
   return "教学の旅人";
 }
 
@@ -916,14 +1034,14 @@ function pickLine(category) {
     return lines[index];
   }
 
-  if (category === "correct") return "その通りです…！";
-  if (category === "wrong") return "大丈夫です。今覚えれば、それが前進です…！";
-  if (category === "victory") return "すごいです…！ また一つ、教学の力が増えましたね。";
-  if (category === "defeat") return "えっと…大丈夫です。何度でも挑戦できます。";
-  if (category === "final") return "人の生命をあきらめない。それが、私たちの答えです。";
-  if (category === "review") return "復習ですね。前より少し強くなれる時間です。";
+  if (category === "correct") return "いい一撃だ。今の答えは、迷いに効いたぜ。";
+  if (category === "wrong") return "外したか。なら覚えろ。それで一歩前だ。";
+  if (category === "victory") return "よし。迷いは斬った。だが、次の戦いに備えろ。";
+  if (category === "defeat") return "倒れたか。だが、終わりじゃない。立ち上がるまでが勝負だ。";
+  if (category === "final") return "ここまで来たんだ。最後まで腹を決めろ。";
+  if (category === "review") return "復習だ。地味だが、こういう戦いが一番効く。";
 
-  return "少しずつ覚えていきましょう。";
+  return "焦るな。答えは、積み上げた学びの中にある。";
 }
 
 function isFinalAreaUnlocked() {
@@ -936,6 +1054,90 @@ function isFinalAreaUnlocked() {
   return normalAreas.every(function(area) {
     return state.clearedAreas.includes(area.id);
   });
+}
+
+function renderSprite(options) {
+  const type = options.type || "monster";
+  const spriteClass = options.spriteClass || "";
+  const spritePath = options.spritePath || "";
+  const fallbackMark = options.fallbackMark || "❖";
+  const finalClass = options.final ? "final boss-aura" : "";
+
+  if (spritePath) {
+    return `
+      <div class="${type} ${finalClass}">
+        <img class="pixel-sprite-img" src="${escapeAttr(spritePath)}" alt="${escapeAttr(fallbackMark)}">
+      </div>
+    `;
+  }
+
+  if (spriteClass) {
+    return `<div class="${type} pixel-sprite ${spriteClass} ${finalClass}" aria-label="${escapeAttr(fallbackMark)}"></div>`;
+  }
+
+  return `<div class="${type} ${finalClass}">${escapeHtml(fallbackMark)}</div>`;
+}
+
+function getDefaultHeroName() {
+  if (SAFE_CHARACTERS.defaultHeroName) {
+    return sanitizePlayerName(SAFE_CHARACTERS.defaultHeroName);
+  }
+  return "ユウキ";
+}
+
+function getPlayerName() {
+  return sanitizePlayerName(state.playerName || getDefaultHeroName());
+}
+
+function sanitizePlayerName(value) {
+  const text = String(value || "")
+    .replace(/[<>]/g, "")
+    .trim()
+    .slice(0, 10);
+
+  return text || "ユウキ";
+}
+
+function applyStoryName(text) {
+  return String(text || "")
+    .replace(/主人公/g, getPlayerName())
+    .replace(/ユウキ/g, getPlayerName());
+}
+
+function getHeroSpriteClass() {
+  return SAFE_CHARACTERS.hero && SAFE_CHARACTERS.hero.spriteClass
+    ? SAFE_CHARACTERS.hero.spriteClass
+    : "sprite-hero";
+}
+
+function getHeroSpritePath() {
+  return SAFE_CHARACTERS.hero && SAFE_CHARACTERS.hero.spritePath
+    ? SAFE_CHARACTERS.hero.spritePath
+    : "";
+}
+
+function getHeroFallbackMark() {
+  return SAFE_CHARACTERS.hero && SAFE_CHARACTERS.hero.fallbackMark
+    ? SAFE_CHARACTERS.hero.fallbackMark
+    : "🧑";
+}
+
+function getCloverbirdSpriteClass() {
+  return SAFE_CHARACTERS.cloverbird && SAFE_CHARACTERS.cloverbird.spriteClass
+    ? SAFE_CHARACTERS.cloverbird.spriteClass
+    : "sprite-cloverbird";
+}
+
+function getCloverbirdSpritePath() {
+  return SAFE_CHARACTERS.cloverbird && SAFE_CHARACTERS.cloverbird.spritePath
+    ? SAFE_CHARACTERS.cloverbird.spritePath
+    : "";
+}
+
+function getCloverbirdFallbackMark() {
+  return SAFE_CHARACTERS.cloverbird && SAFE_CHARACTERS.cloverbird.fallbackMark
+    ? SAFE_CHARACTERS.cloverbird.fallbackMark
+    : "🍀";
 }
 
 function escapeHtml(value) {
@@ -992,6 +1194,9 @@ window.hasSave = hasSave;
 window.resetGame = resetGame;
 
 window.showTitle = showTitle;
+window.showNameInput = showNameInput;
+window.savePlayerNameAndStart = savePlayerNameAndStart;
+window.startWithDefaultName = startWithDefaultName;
 window.continueGame = continueGame;
 window.showPrologue = showPrologue;
 window.showAreaSelect = showAreaSelect;
