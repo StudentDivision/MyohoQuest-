@@ -339,6 +339,58 @@ button:disabled {
     inset 0 1px 0 rgba(255,255,255,0.78);
 }
 
+.name-form {
+  display: grid;
+  gap: 10px;
+}
+
+.name-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff2a8;
+  margin-bottom: 6px;
+}
+
+.name-input,
+input.name-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 3px solid #f4d06f;
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, #ffffff 0%, #e8f3ff 100%);
+  color: #102033;
+  font-size: 18px;
+  font-weight: 900;
+  outline: none;
+  box-shadow:
+    0 4px 0 rgba(2, 8, 23, 0.45),
+    inset 0 2px 4px rgba(0,0,0,0.08);
+}
+
+.name-input:focus {
+  border-color: #fff2a8;
+  box-shadow:
+    0 0 0 4px rgba(244, 208, 111, 0.28),
+    0 4px 0 rgba(2, 8, 23, 0.45),
+    inset 0 2px 4px rgba(0,0,0,0.08);
+}
+
+.name-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 96px;
+  margin: 4px 0;
+}
+
+.name-preview .pixel-sprite {
+  transform: scale(1.08);
+}
+
 .area-button {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(232, 243, 255, 0.96));
@@ -405,7 +457,7 @@ button:disabled {
   border: 3px solid #071733;
   border-radius: 20px;
   padding: 12px;
-  min-height: 268px;
+  min-height: 282px;
   position: relative;
   overflow: hidden;
   box-shadow:
@@ -460,7 +512,7 @@ button:disabled {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: 112px;
+  min-height: 126px;
   padding: 0 18px;
   position: relative;
   z-index: 1;
@@ -468,10 +520,10 @@ button:disabled {
 
 .monster,
 .buddy {
-  width: 96px;
-  height: 96px;
+  width: 104px;
+  height: 104px;
   border: 3px solid #071733;
-  border-radius: 24px;
+  border-radius: 18px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -483,10 +535,11 @@ button:disabled {
   background:
     radial-gradient(circle at 30% 20%, rgba(255,255,255,0.92) 0 14px, transparent 15px),
     linear-gradient(145deg, #ffffff, #f4d06f 55%, #d08a2e);
+  image-rendering: pixelated;
 }
 
 .buddy {
-  border-radius: 50%;
+  border-radius: 18px;
   background:
     radial-gradient(circle at 30% 22%, rgba(255,255,255,0.95) 0 14px, transparent 15px),
     linear-gradient(145deg, #f9fff9, #8ee5a1 55%, #2f9e5d);
@@ -509,6 +562,377 @@ button:disabled {
     0 0 0 4px rgba(244, 208, 111, 0.35),
     0 0 24px rgba(126, 87, 194, 0.56),
     0 6px 0 rgba(5, 18, 42, 0.38);
+}
+
+.pixel-sprite {
+  width: 88px;
+  height: 88px;
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  image-rendering: pixelated;
+  border-radius: 0;
+  filter: drop-shadow(0 6px 0 rgba(5, 18, 42, 0.34));
+}
+
+.pixel-sprite::before,
+.pixel-sprite::after {
+  content: "";
+  position: absolute;
+  image-rendering: pixelated;
+}
+
+.pixel-sprite-img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.sprite-hero {
+  width: 84px;
+  height: 92px;
+}
+
+.sprite-hero::before {
+  width: 10px;
+  height: 10px;
+  left: 37px;
+  top: 6px;
+  background: #f4d06f;
+  box-shadow:
+    0 10px #f4d06f,
+    -10px 10px #f4d06f,
+    10px 10px #f4d06f,
+
+    -20px 20px #1f2937,
+    -10px 20px #f1c27d,
+    0 20px #f1c27d,
+    10px 20px #f1c27d,
+    20px 20px #1f2937,
+
+    -20px 30px #1f2937,
+    -10px 30px #f1c27d,
+    0 30px #111827,
+    10px 30px #f1c27d,
+    20px 30px #1f2937,
+
+    -10px 40px #1e3a8a,
+    0 40px #1e3a8a,
+    10px 40px #1e3a8a,
+
+    -20px 50px #0f172a,
+    -10px 50px #1e3a8a,
+    0 50px #f4d06f,
+    10px 50px #1e3a8a,
+    20px 50px #0f172a,
+
+    -20px 60px #0f172a,
+    -10px 60px #1e3a8a,
+    0 60px #1e3a8a,
+    10px 60px #1e3a8a,
+    20px 60px #0f172a,
+
+    -10px 70px #334155,
+    0 70px #334155,
+    10px 70px #334155,
+
+    -10px 80px #111827,
+    10px 80px #111827;
+}
+
+.sprite-hero::after {
+  width: 10px;
+  height: 10px;
+  left: 57px;
+  top: 38px;
+  background: #f4d06f;
+  box-shadow:
+    10px 0 #f4d06f,
+    20px 0 #f4d06f,
+    20px 10px #f4d06f,
+    20px 20px #f4d06f;
+}
+
+.sprite-cloverbird {
+  width: 88px;
+  height: 88px;
+}
+
+.sprite-cloverbird::before {
+  width: 10px;
+  height: 10px;
+  left: 39px;
+  top: 8px;
+  background: #0f5132;
+  box-shadow:
+    -10px 0 #2f9e5d,
+    10px 0 #2f9e5d,
+    -20px 10px #2f9e5d,
+    -10px 10px #7ee081,
+    0 10px #7ee081,
+    10px 10px #7ee081,
+    20px 10px #2f9e5d,
+
+    -30px 20px #2f9e5d,
+    -20px 20px #7ee081,
+    -10px 20px #b7f7b7,
+    0 20px #ffffff,
+    10px 20px #b7f7b7,
+    20px 20px #7ee081,
+    30px 20px #2f9e5d,
+
+    -30px 30px #0f5132,
+    -20px 30px #7ee081,
+    -10px 30px #111827,
+    0 30px #ffffff,
+    10px 30px #111827,
+    20px 30px #7ee081,
+    30px 30px #0f5132,
+
+    -20px 40px #0f5132,
+    -10px 40px #7ee081,
+    0 40px #f4d06f,
+    10px 40px #7ee081,
+    20px 40px #0f5132,
+
+    -10px 50px #0f5132,
+    0 50px #7ee081,
+    10px 50px #0f5132,
+
+    -10px 60px #334155,
+    10px 60px #334155;
+}
+
+.enemy-bat::before,
+.enemy-runaway::before,
+.enemy-ghost::before,
+.enemy-oni::before,
+.enemy-ship::before,
+.enemy-book::before,
+.enemy-final-boss::before {
+  width: 10px;
+  height: 10px;
+  left: 39px;
+  top: 12px;
+}
+
+.enemy-bat::before {
+  background: #111827;
+  box-shadow:
+    -30px 10px #111827,
+    -20px 10px #111827,
+    0 10px #4c1d95,
+    20px 10px #111827,
+    30px 10px #111827,
+
+    -40px 20px #111827,
+    -30px 20px #4c1d95,
+    -20px 20px #111827,
+    -10px 20px #4c1d95,
+    0 20px #7c3aed,
+    10px 20px #4c1d95,
+    20px 20px #111827,
+    30px 20px #4c1d95,
+    40px 20px #111827,
+
+    -30px 30px #111827,
+    -20px 30px #4c1d95,
+    -10px 30px #ffffff,
+    0 30px #7c3aed,
+    10px 30px #ffffff,
+    20px 30px #4c1d95,
+    30px 30px #111827,
+
+    -10px 40px #4c1d95,
+    0 40px #111827,
+    10px 40px #4c1d95,
+
+    -10px 50px #111827,
+    10px 50px #111827;
+}
+
+.enemy-runaway::before {
+  background: #0e7490;
+  box-shadow:
+    -10px 0 #22d3ee,
+    10px 0 #22d3ee,
+    -20px 10px #0e7490,
+    -10px 10px #67e8f9,
+    0 10px #67e8f9,
+    10px 10px #67e8f9,
+    20px 10px #0e7490,
+    -20px 20px #0e7490,
+    -10px 20px #67e8f9,
+    0 20px #111827,
+    10px 20px #67e8f9,
+    20px 20px #0e7490,
+    -10px 30px #22d3ee,
+    0 30px #22d3ee,
+    10px 30px #22d3ee,
+    -20px 40px #0e7490,
+    0 40px #0e7490,
+    20px 40px #0e7490,
+    -30px 50px #164e63,
+    30px 50px #164e63;
+}
+
+.enemy-ghost::before {
+  background: #dbeafe;
+  box-shadow:
+    -10px 0 #dbeafe,
+    10px 0 #dbeafe,
+    -20px 10px #bfdbfe,
+    -10px 10px #ffffff,
+    0 10px #ffffff,
+    10px 10px #ffffff,
+    20px 10px #bfdbfe,
+    -20px 20px #bfdbfe,
+    -10px 20px #111827,
+    0 20px #ffffff,
+    10px 20px #111827,
+    20px 20px #bfdbfe,
+    -20px 30px #bfdbfe,
+    -10px 30px #ffffff,
+    0 30px #64748b,
+    10px 30px #ffffff,
+    20px 30px #bfdbfe,
+    -20px 40px #bfdbfe,
+    -10px 40px #ffffff,
+    0 40px #ffffff,
+    10px 40px #ffffff,
+    20px 40px #bfdbfe,
+    -20px 50px #bfdbfe,
+    0 50px #dbeafe,
+    20px 50px #bfdbfe;
+}
+
+.enemy-oni::before {
+  background: #ef4444;
+  box-shadow:
+    -20px -10px #f4d06f,
+    20px -10px #f4d06f,
+    -10px 0 #ef4444,
+    0 0 #ef4444,
+    10px 0 #ef4444,
+    -20px 10px #991b1b,
+    -10px 10px #ef4444,
+    0 10px #ef4444,
+    10px 10px #ef4444,
+    20px 10px #991b1b,
+    -20px 20px #ef4444,
+    -10px 20px #111827,
+    0 20px #ef4444,
+    10px 20px #111827,
+    20px 20px #ef4444,
+    -20px 30px #991b1b,
+    -10px 30px #ef4444,
+    0 30px #ffffff,
+    10px 30px #ef4444,
+    20px 30px #991b1b,
+    -10px 40px #1f2937,
+    0 40px #1f2937,
+    10px 40px #1f2937,
+    -20px 50px #111827,
+    20px 50px #111827;
+}
+
+.enemy-ship::before {
+  background: #7c2d12;
+  box-shadow:
+    0 -10px #f4d06f,
+    0 0 #f4d06f,
+    10px 0 #f4d06f,
+    0 10px #ffffff,
+    10px 10px #ffffff,
+    20px 10px #ffffff,
+    -10px 20px #7c2d12,
+    0 20px #7c2d12,
+    10px 20px #7c2d12,
+    20px 20px #7c2d12,
+    30px 20px #7c2d12,
+    -20px 30px #7c2d12,
+    -10px 30px #92400e,
+    0 30px #92400e,
+    10px 30px #92400e,
+    20px 30px #92400e,
+    30px 30px #92400e,
+    40px 30px #7c2d12,
+    -20px 40px #0e7490,
+    -10px 40px #0e7490,
+    0 40px #0e7490,
+    10px 40px #0e7490,
+    20px 40px #0e7490,
+    30px 40px #0e7490,
+    40px 40px #0e7490;
+}
+
+.enemy-book::before {
+  background: #1e3a8a;
+  box-shadow:
+    -20px 0 #1e3a8a,
+    -10px 0 #1e3a8a,
+    0 0 #f4d06f,
+    10px 0 #1e3a8a,
+    20px 0 #1e3a8a,
+    -20px 10px #2563eb,
+    -10px 10px #2563eb,
+    0 10px #f4d06f,
+    10px 10px #2563eb,
+    20px 10px #2563eb,
+    -20px 20px #2563eb,
+    -10px 20px #ffffff,
+    0 20px #f4d06f,
+    10px 20px #ffffff,
+    20px 20px #2563eb,
+    -20px 30px #2563eb,
+    -10px 30px #2563eb,
+    0 30px #f4d06f,
+    10px 30px #2563eb,
+    20px 30px #2563eb,
+    -20px 40px #1e3a8a,
+    -10px 40px #1e3a8a,
+    0 40px #f4d06f,
+    10px 40px #1e3a8a,
+    20px 40px #1e3a8a;
+}
+
+.enemy-final-boss::before {
+  background: #f4d06f;
+  box-shadow:
+    -20px 0 #f4d06f,
+    20px 0 #f4d06f,
+    -30px 10px #4c1d95,
+    -20px 10px #7c3aed,
+    -10px 10px #7c3aed,
+    0 10px #7c3aed,
+    10px 10px #7c3aed,
+    20px 10px #7c3aed,
+    30px 10px #4c1d95,
+    -30px 20px #1f123f,
+    -20px 20px #7c3aed,
+    -10px 20px #111827,
+    0 20px #7c3aed,
+    10px 20px #111827,
+    20px 20px #7c3aed,
+    30px 20px #1f123f,
+    -20px 30px #4c1d95,
+    -10px 30px #7c3aed,
+    0 30px #f4d06f,
+    10px 30px #7c3aed,
+    20px 30px #4c1d95,
+    -30px 40px #1f123f,
+    -20px 40px #4c1d95,
+    -10px 40px #7c3aed,
+    0 40px #7c3aed,
+    10px 40px #7c3aed,
+    20px 40px #4c1d95,
+    30px 40px #1f123f,
+    -30px 50px #111827,
+    -10px 50px #111827,
+    10px 50px #111827,
+    30px 50px #111827;
 }
 
 .hp-wrap {
@@ -723,20 +1147,24 @@ button:disabled {
   }
 
   .battle-field {
-    min-height: 246px;
+    min-height: 264px;
     padding: 10px;
   }
 
   .monster,
   .buddy {
-    width: 82px;
-    height: 82px;
+    width: 88px;
+    height: 88px;
     font-size: 38px;
   }
 
+  .pixel-sprite {
+    transform: scale(0.9);
+  }
+
   .sprite-row {
-    padding: 0 9px;
-    min-height: 98px;
+    padding: 0 8px;
+    min-height: 108px;
   }
 
   .enemy-status,
@@ -750,5 +1178,11 @@ button:disabled {
 
   .small {
     font-size: 12px;
+  }
+
+  .name-input,
+  input.name-input {
+    min-height: 48px;
+    font-size: 16px;
   }
 }
